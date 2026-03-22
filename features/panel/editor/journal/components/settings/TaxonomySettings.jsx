@@ -30,7 +30,7 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion';
 import { toast } from 'sonner';
-import { Plus, Edit, Trash2, ChevronRight, Loader2 } from 'lucide-react';
+import { Plus, Edit, Trash2, Loader2 } from 'lucide-react';
 import {
   useGetTaxonomyTree,
   useCreateSection,
@@ -1185,12 +1185,27 @@ function TaxonomyFormDialog({
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="none">None</SelectItem>
-                    {staffMembers.map((staff, index) => (
-                      <SelectItem key={`${index}${staff.id}`} value={staff.profile?.id || staff.id}>
-                        {staff.profile?.display_name || staff.profile?.user_name || 'Unknown User'}
-                        {staff.profile?.affiliation_name && ` (${staff.profile.affiliation_name})`}
-                      </SelectItem>
-                    ))}
+                    {staffMembers
+                      .reduce((unique, staff) => {
+                        const profileId = staff.profile?.id || staff.id;
+                        if (!unique.find((s) => (s.profile?.id || s.id) === profileId)) {
+                          unique.push(staff);
+                        }
+                        return unique;
+                      }, [])
+                      .map((staff, index) => {
+                        const uniqueKey = `${staff.profile?.id || staff.id}-${index}`;
+                        const value = staff.profile?.id || staff.id;
+                        return (
+                          <SelectItem key={uniqueKey} value={value}>
+                            {staff.profile?.display_name ||
+                              staff.profile?.user_name ||
+                              'Unknown User'}
+                            {staff.profile?.affiliation_name &&
+                              ` (${staff.profile.affiliation_name})`}
+                          </SelectItem>
+                        );
+                      })}
                   </SelectContent>
                 </Select>
                 <p className="text-xs text-muted-foreground">
